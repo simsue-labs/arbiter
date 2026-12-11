@@ -1,4 +1,4 @@
-# GnoEscrow — two-party escrow with a named arbiter, on Gno.land
+# Arbiter — two-party escrow with a named arbiter, on Gno.land
 
 A buyer locks GNOT against a memo and a seller. The buyer releases it, the seller
 hands it back, and either of them can open a dispute that only the arbiter named
@@ -12,10 +12,10 @@ Built for **Gnome Tavern** (Gno.land hackathon). MIT.
 
 | what | where |
 | --- | --- |
-| realm | `gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/escrow/v1` |
-| web | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/escrow/v1 |
-| deal page | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/escrow/v1:deal/2 |
-| deploy tx | height 1,782,835, 17,173,354 gas, chain `onyx-1` |
+| realm | `gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/escrow/v2` |
+| web | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/escrow/v2 |
+| deal page | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/escrow/v2:deal/2 |
+| deploy tx | height 1,784,361, 17,202,725 gas, chain `onyx-1` |
 | package status | `vm/qpkgmeta_json` → `live` |
 
 Two deals were opened, moved and closed on the live realm with the demo keys
