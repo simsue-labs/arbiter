@@ -7,21 +7,37 @@ the realm never holds anybody's money and there is no balance to lose.
 
 Built for **Gnome Tavern** (Gno.land hackathon). MIT.
 
-## Live on Onyx testnet
+## Live on the Onyx testnet
 
 | what | where |
 | --- | --- |
-| realm | `gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/escrow` |
-| web | https://latest.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/escrow |
-| deploy tx | height 1782678, gas 15,706,752 (chain `onyx-1`) |
-| package status | `vm/qpkgmeta_json` → `status` `inert` → `live` once the approver enables it |
+| realm | `gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/escrow/v1` |
+| web | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/escrow/v1 |
+| deal page | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/escrow/v1:deal/2 |
+| deploy tx | height 1,782,835, 17,173,354 gas, chain `onyx-1` |
+| package status | `vm/qpkgmeta_json` → `live` |
 
-Onyx runs with `vm:p:code_submission_policy = "inert"`: `addpkg` returns `OK!`
-and `success:true` immediately, but the package is parked until a package
-approver enables it. `vm/qpkgmeta_json` is the query that says where yours
-stands (`inert` / `live` / `absent`); https://gpas.onyx.testnets.gno.land lists
-the verdict. A deploy that prints `OK!` and still does not render is therefore
-normal on this network, not a failed transaction.
+Two deals were opened, moved and closed on the live realm with the demo keys
+(`scripts/seed.sh`): **deal 1** alice locks 5 GNOT for bob, alice releases, bob is
+paid; **deal 2** bob locks 3 GNOT for alice, alice disputes a late delivery, the
+arbiter carol rules and the buyer is refunded. The realm's own account balance is
+zero before and after both.
+
+### Onyx parks new packages as inert
+
+Onyx runs with `vm:p:code_submission_policy = "inert"`: `addpkg` returns `OK!` and
+`success:true` immediately, but the package is parked until an automatic approver
+enables it — and a package the approver cannot type-check stays in the review
+queue while looking exactly like a successful deploy. `vm/qpkgmeta_json` is the
+query that tells you which it is (`inert` / `live` / `absent`), and
+https://gpas.onyx.testnets.gno.land lists the verdict.
+
+This cost us a deploy: the first version imported `fmt`, which this Gno release no
+longer ships as a stdlib (`gno lint` says `could not import fmt (unknown import
+path "fmt")` while `gno test` still passes locally). The realm stayed `inert` and
+looked deployed. Rendering without `fmt` — `strconv` plus a small amount formatter
+— passed the approver and went `live` within a minute. Run `gno lint .` before
+deploying, not just `gno test`.
 
 ## The calls
 
@@ -33,43 +49,45 @@ normal on this network, not a failed transaction.
 | `Dispute(id, reason)` | buyer or seller | freezes the deal in `disputed` |
 | `Resolve(id, toSeller, note)` | arbiter only | rules: pays the seller or refunds the buyer |
 
-`Render("/")` lists every deal; `Render("deal/<id>")` is the deal page with the
-exact call each side can make next.
+Every entry point calls `assertUserCall(cur)`, so an intermediary realm cannot
+act with its own identity. `Render("/")` lists every deal; `Render("deal/<id>")`
+is the deal page with the call each side can make next.
 
 ## Why the rules are testable
 
-The crossing functions in `escrow.gno` only read the caller, the attached coins
-and the arguments; every check lives in a plain function (`checkOpen`,
-`checkRelease`, `checkRefund`, `checkDispute`, `checkResolve`) that can be called
-directly from a test, so a refusal is asserted without a cross-frame `panic`
-(which Gno cannot recover inside a test). The suite covers the happy paths with
-real banker transfers, a second release, a stranger touching a deal, a party
-trying to rule its own dispute, and the text cleaning that keeps a memo on one
-markdown line.
+The crossing functions only read the caller, the attached coins and the
+arguments; every check lives in a plain function (`checkOpen`, `checkRelease`,
+`checkRefund`, `checkDispute`, `checkResolve`) that a test calls directly, so a
+refusal is asserted without a cross-frame `panic` (which Gno cannot recover
+inside a test). The suite covers the happy paths with real banker transfers, a
+second release, a stranger touching a deal, a party trying to rule its own
+dispute, a release attempted on a frozen deal, memo cleaning, and the 404 render.
 
 ```bash
 export GNOROOT=/path/to/gno   # gnolang/gno v1.8.1
-gno test .                    # 9 tests, ok
+gno lint . && gno test .      # clean lint, 9 tests, ok
 ```
 
 ## Deploy
 
 ```bash
-export GNOKEY_PASS=…          # keyring passphrase for the key below
-./scripts/deploy.sh           # key `deploy`, path gno.land/r/<your-g1-addr>/escrow
+export GNOKEY_PASS=…          # keyring passphrase for the deploy key
+./scripts/deploy.sh           # gno.land/r/<deploy key address>/escrow/<version>
 ```
 
 `scripts/deploy.sh` stages the package without `*_test.gno`, writes the
 `gnomod.toml` module line to the exact path being deployed (the chain stores the
-module path, and a mismatch is a silent way to lose a deploy), and prints the
-`vm/qpkgmeta_json` command that tells you whether the package went live.
+module path), and prints the `vm/qpkgmeta_json` query that says whether the
+package went live.
 
 ## Files
 
 | file | what |
 | --- | --- |
 | `escrow.gno` | state, rules, and the five crossing functions |
-| `render.gno` | `/` list and `deal/<id>` page |
+| `render.gno` | `/` list and `deal/<id>` page, links built from the realm frame |
 | `escrow_test.gno` | 9 tests, real banker transfers |
-| `gnomod.toml` | module path (must equal the deployed package path) |
+| `gnomod.toml` | module path (rewritten to the deployed path by the script) |
 | `scripts/deploy.sh` | stage + `addpkg` + status check |
+| `scripts/seed.sh` | the two live demo deals |
+| `docs/demo.mp4` | 55-second demo drawn from the live realm |

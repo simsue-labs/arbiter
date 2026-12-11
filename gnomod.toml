@@ -1,2 +1,2 @@
-module = "gno.land/r/<your-g1-address>/escrow"
+module = "gno.land/r/simsue/escrow"
 gno = "0.9"

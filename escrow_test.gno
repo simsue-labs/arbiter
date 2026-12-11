@@ -254,7 +254,7 @@ func TestRenderShowsTheDeal(cur realm, t *testing.T) {
 	lock(cross(cur), alice, 3_000_000)
 	Open(cross(cur), bob.String(), carol.String(), "banner")
 	page := Render("deal/1")
-	if !contains(page, "Deal 1") || !contains(page, "3.000000 GNOT") {
+	if !contains(page, "Deal 1") || !contains(page, "3.00 GNOT") {
 		t.Fatalf("deal page is wrong: %s", page)
 	}
 	if !contains(Render("deal/9"), "Not found") {
