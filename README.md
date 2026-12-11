@@ -1,5 +1,8 @@
 # Arbiter — two-party escrow with a named arbiter, on Gno.land
 
+[![gno test](https://github.com/simsue-labs/arbiter/actions/workflows/test.yml/badge.svg)](https://github.com/simsue-labs/arbiter/actions/workflows/test.yml)
+
+
 A buyer locks GNOT against a memo and a seller. The buyer releases it, the seller
 hands it back, and either of them can open a dispute that only the arbiter named
 at opening can close. Every state change pays out **in the same transaction**, so
