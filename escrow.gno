@@ -2,9 +2,9 @@
 //
 // A buyer locks GNOT against a memo and a seller. The buyer can release the
 // money to the seller, the seller can hand it back, and either of them can open
-// a dispute that only the arbiter can close. The realm never holds funds beyond
-// the call that moves them: every state change pays out in the same
-// transaction, so there is no balance for the realm to lose.
+// a dispute that only the arbiter can close. The realm's balance is exactly what
+// open deals hold: every state change pays out in the same transaction, so no
+// balance survives a deal and there is no separate pot to drain or freeze.
 package escrow
 
 import (

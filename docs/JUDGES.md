@@ -23,8 +23,9 @@ A judge should be able to confirm every claim in the submission without trusting
 | 4 | `alice.Dispute(2, "Copy arrived a day late")` | deal #2 `disputed` |
 | 5 | `carol.Resolve(2, false, "Late: refunded in full")` | 3 GNOT back to bob, deal #2 `refunded` |
 
-The realm account holds nothing between the calls: each one pays out inside the
-transaction that changes the state. Verify: the deal table on the realm page
+The package account (`g16hzpzetjs50s8evf26egqhn6w9648mnqf9lpjm`) reads empty once
+both deals are closed: each call pays out inside the transaction that changes the
+state, so the realm holds an open deal's amount and nothing else. Verify: the deal table on the realm page
 shows both deals with their final states; the deal pages show who moved them and
 when (`Opened` / `Closed` / `Note` fields).
 

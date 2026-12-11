@@ -3,7 +3,8 @@
 A buyer locks GNOT against a memo and a seller. The buyer releases it, the seller
 hands it back, and either of them can open a dispute that only the arbiter named
 at opening can close. Every state change pays out **in the same transaction**, so
-the realm never holds anybody's money and there is no balance to lose.
+the realm's balance is exactly what open deals are holding and nothing else: no
+pot that survives a deal, nothing to drain or freeze.
 
 Built for **Gnome Tavern** (Gno.land hackathon). MIT.
 
@@ -20,8 +21,10 @@ Built for **Gnome Tavern** (Gno.land hackathon). MIT.
 Two deals were opened, moved and closed on the live realm with the demo keys
 (`scripts/seed.sh`): **deal 1** alice locks 5 GNOT for bob, alice releases, bob is
 paid; **deal 2** bob locks 3 GNOT for alice, alice disputes a late delivery, the
-arbiter carol rules and the buyer is refunded. The realm's own account balance is
-zero before and after both.
+arbiter carol rules and the buyer is refunded. With both deals closed the realm's
+own account (`g16hzpzetjs50s8evf26egqhn6w9648mnqf9lpjm`, the package account of
+this path) reads empty on `bank/balances`; while a deal is held it holds that
+deal's amount and nothing more.
 
 ### Onyx parks new packages as inert
 
