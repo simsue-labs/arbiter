@@ -38,7 +38,7 @@ func Render(path string) string {
 
 func renderHome() string {
 	var b strings.Builder
-	b.WriteString("# GnoEscrow\n\n")
+	b.WriteString("# Arbiter\n\n")
 	b.WriteString("Two parties, one arbiter, no custodian. A buyer locks GNOT against a memo; ")
 	b.WriteString("the buyer releases it, the seller returns it, and a dispute can only be closed by ")
 	b.WriteString("the arbiter named when the deal was opened. Each deal pays out in the transaction ")
